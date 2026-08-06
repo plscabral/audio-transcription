@@ -1,0 +1,38 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - '${API_PORT:-3101}:3001'
+    volumes:
+      # O modelo fica fora da imagem: são ~640 MB que não mudam entre builds.
+      - ./models:/models:ro
+    environment:
+      MODEL_DIR: /models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8
+      ASR_NUM_THREADS: ${ASR_NUM_THREADS:-4}
+      ASR_WORKERS: ${ASR_WORKERS:-1}
+      ASR_PROVIDER: ${ASR_PROVIDER:-cpu}
+      ASR_CHUNK_SECONDS: ${ASR_CHUNK_SECONDS:-240}
+    healthcheck:
+      # Carregar o encoder int8 leva alguns segundos; o start_period cobre isso
+      # sem marcar o serviço como quebrado.
+      test: ['CMD', 'sh', '-c', 'bun -e "const r=await fetch(\"http://localhost:3001/health\");process.exit(r.ok?0:1)"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - '${WEB_PORT:-3100}:3000'
+    environment:
+      API_URL: http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

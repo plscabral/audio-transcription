@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Estação de escuta: grafite azulado, com dois sinais de papéis distintos —
+     âmbar para trabalho em andamento, azul para posição de reprodução. */
+  --color-base: #0b0e13;
+  --color-surface: #141922;
+  --color-raised: #1b2130;
+  --color-line: #252d3c;
+  --color-ink: #e8ecf2;
+  --color-muted: #7d8798;
+  --color-faint: #4d5766;
+  --color-signal: #f2a73b;
+  --color-playhead: #7aa7ff;
+  --color-danger: #ff6b6b;
+
+  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-playhead);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 30%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Números tabulares em tudo que é medição — timestamps não devem dançar
+     conforme os dígitos mudam. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+}
+
+@keyframes slice-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.slice-working {
+  animation: slice-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

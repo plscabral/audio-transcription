@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+models
+.git
+scripts
+*.log
+.DS_Store
+
+# Exceção: quando as dependências são resolvidas no host (proxy que corta
+# downloads grandes dentro do container), elas entram no contexto do build.
+!api/node_modules
+!web/node_modules

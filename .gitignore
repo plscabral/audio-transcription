@@ -1,0 +1,11 @@
+node_modules/
+.next/
+models/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Certificados de CA são específicos da rede de quem builda — nunca versionar.
+certs/*.crt
+
